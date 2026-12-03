@@ -10,20 +10,29 @@ st.set_page_config(
     layout="centered"
 )
 
-# Load Model
+# Load Trained Model
 with open("retail_eda_dataset_20000.pkl", "rb") as file:
     model = pickle.load(file)
 
-# Title
+# Application Title
 st.title("🛍️ Retail Sales Prediction")
-st.write("Predict retail sales using customer and purchase details.")
+
+st.write(
+    "Enter customer and purchase details "
+    "to predict the total sales amount."
+)
 
 st.divider()
 
 # Customer Details
 st.subheader("👤 Customer Details")
 
-age = st.number_input("Age", min_value=1, max_value=100, value=25)
+age = st.number_input(
+    "Age",
+    min_value=1,
+    max_value=100,
+    value=25
+)
 
 gender = st.selectbox(
     "Gender",
@@ -43,6 +52,8 @@ city = st.selectbox(
         "Kollam"
     ]
 )
+
+st.divider()
 
 # Purchase Details
 st.subheader("🛒 Purchase Details")
@@ -68,7 +79,7 @@ quantity = st.number_input(
 
 unit_price = st.number_input(
     "Unit Price (₹)",
-    min_value=1.0,
+    min_value=0.0,
     value=1000.0
 )
 
@@ -79,19 +90,21 @@ discount_percent = st.number_input(
     value=5.0
 )
 
-purchase_date = st.date_input("Purchase Date")
+purchase_date = st.date_input(
+    "Purchase Date"
+)
 
 st.divider()
 
-# Prediction
+# Prediction Button
 if st.button("🔮 Predict Sales", use_container_width=True):
 
-    # Extract Date
+    # Extract Date Features
     year = purchase_date.year
     month = purchase_date.month
     day = purchase_date.day
 
-    # Input Data
+    # Create Input Data
     input_data = pd.DataFrame({
         "Age": [age],
         "Gender": [gender],
@@ -106,9 +119,18 @@ if st.button("🔮 Predict Sales", use_container_width=True):
     })
 
     # One-Hot Encoding
-    input_data = pd.get_dummies(input_data)
+    input_data = pd.get_dummies(
+        input_data,
+        drop_first=True
+    )
 
-    # Prediction
+    # Match Training Features
+    input_data = input_data.reindex(
+        columns=model.feature_names_in_,
+        fill_value=0
+    )
+
+    # Predict Sales
     prediction = model.predict(input_data)
 
     # Display Result
@@ -119,8 +141,7 @@ if st.button("🔮 Predict Sales", use_container_width=True):
         f"₹ {prediction[0]:,.2f}"
     )
 
-    st.balloons()
-
     st.info(
-        "Prediction generated using the trained Linear Regression model."
+        "Prediction generated using the trained "
+        "Linear Regression model."
     )
